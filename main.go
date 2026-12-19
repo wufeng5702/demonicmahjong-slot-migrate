@@ -22,6 +22,8 @@ func main() {
 		},
 	})
 
+	ensureWebView2(app)
+
 	// Wire services after creating the app so that services can access
 	// the application instance (Dialog, Logger, Events, etc.).
 	app.RegisterService(application.NewService(android.NewService(app)))
