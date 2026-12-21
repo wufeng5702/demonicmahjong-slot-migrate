@@ -11,7 +11,7 @@ info:
   description: "将安卓版《我在地府打麻将》的存档迁移到 Steam 版本" # The application description
   copyright: "(c) 2025, wufeng5702" # Copyright text
   comments: "DemonicMahjong Slot Migrate" # Comments
-  version: "0.1.0" # The application version
+  version: "0.4.0" # The application version
 
 # Dev mode configuration
 dev_mode:

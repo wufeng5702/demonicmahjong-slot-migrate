@@ -1,7 +1,7 @@
 version: '3'
 
 vars:
-  APP_NAME: "WodimaSlotMigrate"
+  APP_NAME: "demonicmahjong-slot-migrate"
 
   BIN_DIR: "bin"
 

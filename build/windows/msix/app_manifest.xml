@@ -10,7 +10,7 @@
   <Identity
     Name="com.wufeng5702.demonicmahjong-slot-migrate"
     Publisher="CN=wufeng5702"
-    Version="0.1.0.0"
+    Version="0.4.0.0"
     ProcessorArchitecture="x64" />
 
   <Properties>
@@ -30,7 +30,7 @@
   </Resources>
 
   <Applications>
-    <Application Id="com.wufeng5702.demonicmahjong-slot-migrate" Executable="WodimaSlotMigrate.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="com.wufeng5702.demonicmahjong-slot-migrate" Executable="demonicmahjong-slot-migrate.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="DemonicMahjong Slot Migrate"
         Description="将安卓版《我在地府打麻将》的存档迁移到 Steam 版本"
@@ -42,7 +42,7 @@
       </uap:VisualElements>
 
       <Extensions>
-        <desktop:Extension Category="windows.fullTrustProcess" Executable="WodimaSlotMigrate.exe" />
+        <desktop:Extension Category="windows.fullTrustProcess" Executable="demonicmahjong-slot-migrate.exe" />
 
 
       </Extensions>

@@ -150,9 +150,10 @@ wails3 generate bindings -ts
 
 ## Windows 平台特有事项
 
-- 源码模块名是 `demonicmahjong-slot-migrate`，但发布产物名刻意保留
-  `WodimaSlotMigrate.exe`（根 `Taskfile.yml` 的 `APP_NAME`），GitHub
-  Release 上传的 `bin/*.exe` 因此不受改名影响。
+- 源码模块名是 `demonicmahjong-slot-migrate`，发布产物名也是
+  `demonicmahjong-slot-migrate.exe`（根 `Taskfile.yml` 的 `APP_NAME`）。
+  Release 上传的 `bin/*.exe` 文件名固定，可用于
+  `releases/latest/download/demonicmahjong-slot-migrate.exe` 永久链接。
 - 运行时解压的 adb.exe 位于 `%LOCALAPPDATA%\demonicmahjong-migrate\`；
   旧的 `wodima-migrate` 目录可手动删除。
 - Steam 路径通过注册表定位（`golang.org/x/sys/windows/registry`）。
