@@ -5,6 +5,7 @@ import (
 	"embed"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -146,27 +147,54 @@ func PullAllGameDBs(adbPath, deviceSerial, dstDir string) ([]PulledDB, error) {
 
 // pullOnce runs a single `adb pull` for the given source path.
 func pullOnce(adbPath, deviceSerial, srcPath, dstPath string) error {
+	// Remove any stale copy so a failed pull cannot be mistaken for success.
+	_ = os.Remove(dstPath)
+
 	cmd := exec.Command(adbPath, "-s", deviceSerial, "pull", srcPath, dstPath)
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
-	cmd.Stdout = nil
+	var output bytes.Buffer
+	cmd.Stdout = &output
+	cmd.Stderr = &output
 	if err := cmd.Run(); err != nil {
-		msg := stderr.String()
+		msg := strings.TrimSpace(output.String())
+		// adb sometimes exits non-zero after a completed transfer (for
+		// example when it fails to update the timestamp). If adb printed
+		// no error and the destination is a real SQLite database, trust
+		// the artifact over the exit code.
+		if msg == "" && isSQLiteFile(dstPath) {
+			return nil
+		}
 		switch {
 		case strings.Contains(msg, "does not exist") || strings.Contains(msg, "No such file") || strings.Contains(msg, "remote object"):
-			return fmt.Errorf("%w: %s", ErrPathNotFound, strings.TrimSpace(msg))
+			return fmt.Errorf("%w: %s", ErrPathNotFound, msg)
 		case strings.Contains(msg, "unauthorized"):
-			return fmt.Errorf("%w: %s", ErrUnauthorized, strings.TrimSpace(msg))
+			return fmt.Errorf("%w: %s", ErrUnauthorized, msg)
 		case strings.Contains(msg, "device") && strings.Contains(msg, "not found"):
-			return fmt.Errorf("%w: %s", ErrNoDevice, strings.TrimSpace(msg))
+			return fmt.Errorf("%w: %s", ErrNoDevice, msg)
 		default:
-			return fmt.Errorf("adb pull failed: %s: %v", strings.TrimSpace(msg), err)
+			return fmt.Errorf("adb pull failed: %s: %v", msg, err)
 		}
 	}
-	if _, err := os.Stat(dstPath); err != nil {
-		return fmt.Errorf("adb pull reported success but destination is missing: %w", err)
+	if !isSQLiteFile(dstPath) {
+		return fmt.Errorf("adb pull reported success but destination is not a valid SQLite database: %s", dstPath)
 	}
 	return nil
+}
+
+var sqliteHeader = []byte("SQLite format 3\x00")
+
+// isSQLiteFile reports whether path starts with the SQLite 3 magic header.
+func isSQLiteFile(path string) bool {
+	f, err := os.Open(path)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+
+	header := make([]byte, len(sqliteHeader))
+	if _, err := io.ReadFull(f, header); err != nil {
+		return false
+	}
+	return bytes.Equal(header, sqliteHeader)
 }
 
 // Compile-time assertion that embed.FS is used.
