@@ -106,7 +106,8 @@ async function copyCmd(cmd?: string) {
       <p class="hint note">
         💡 「自动从手机获取」需要使用<strong>数据线</strong>连接手机，并在手机上开启
         <strong>USB 调试模式</strong>。USB 调试会授予电脑较高的手机访问权限，请仅在
-        <strong>你自己的私有电脑</strong>上操作，不要在网吧、公共电脑或他人的设备上进行；使用完毕后建议关闭 USB 调试。
+        <strong>你自己的私有电脑</strong>上操作，不要在网吧、公共电脑或他人的设备上进行；
+        使用完毕后建议关闭 USB 调试。
       </p>
 
       <!-- Status/Error messages -->
