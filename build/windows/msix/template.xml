@@ -8,7 +8,7 @@
         AllowPromptForPassword="false">
     </Settings>
     <Installer
-        Path="WodimaSlotMigrate.exe"
+        Path="demonicmahjong-slot-migrate.exe"
         Arguments=""
         InstallLocation="C:\Program Files\wufeng5702\DemonicMahjong Slot Migrate">
     </Installer>
@@ -17,7 +17,7 @@
         PackageDisplayName="DemonicMahjong Slot Migrate"
         PublisherName="CN=wufeng5702"
         PublisherDisplayName="wufeng5702"
-        Version="0.1.0.0"
+        Version="0.4.0.0"
         PackageDescription="将安卓版《我在地府打麻将》的存档迁移到 Steam 版本">
         <Capabilities>
             <Capability Name="runFullTrust" />
@@ -28,7 +28,7 @@
                 Id="com.wufeng5702.demonicmahjong-slot-migrate"
                 Description="将安卓版《我在地府打麻将》的存档迁移到 Steam 版本"
                 DisplayName="DemonicMahjong Slot Migrate"
-                ExecutableName="WodimaSlotMigrate.exe"
+                ExecutableName="demonicmahjong-slot-migrate.exe"
                 EntryPoint="Windows.FullTrustApplication">
 
             </Application>
@@ -48,7 +48,7 @@
             <Logo>Assets\AppIcon.png</Logo>
         </Properties>
     </PackageInformation>
-    <SaveLocation PackagePath="WodimaSlotMigrate.msix" />
+    <SaveLocation PackagePath="demonicmahjong-slot-migrate.msix" />
     <PackageIntegrity>
         <CertificatePath></CertificatePath>
     </PackageIntegrity>
