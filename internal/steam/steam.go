@@ -3,7 +3,9 @@
 package steam
 
 import (
+	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -156,4 +158,69 @@ func normalize(p string) string {
 		return p
 	}
 	return filepath.Clean(strings.ReplaceAll(p, "/", string(os.PathSeparator)))
+}
+
+// ReadSteamSlotsRequest carries arguments for ReadSteamSlots.
+type ReadSteamSlotsRequest struct {
+	RemotePath string `json:"remotePath"`
+}
+
+// SteamSlot is one Slot{N}.json file read from a Steam remote directory.
+type SteamSlot struct {
+	SlotIndex         int    `json:"slotIndex"`
+	Path              string `json:"path"`
+	JSONString        string `json:"jsonString"`
+	JSONSize          int    `json:"jsonSize"`
+	JSONPreview       string `json:"jsonPreview"`
+	LastSaveTimestamp int64  `json:"lastSaveTimestamp"`
+}
+
+// ReadSteamSlotsResponse is the return envelope for ReadSteamSlots.
+type ReadSteamSlotsResponse struct {
+	Rows []SteamSlot `json:"rows"`
+}
+
+// ReadSteamSlots reads Slot0.json..Slot2.json from a Steam remote directory.
+// Missing files are skipped and the UTF-8 BOM some editors add is stripped.
+func (s *Service) ReadSteamSlots(req *ReadSteamSlotsRequest) (*ReadSteamSlotsResponse, error) {
+	if req == nil || req.RemotePath == "" {
+		return nil, errors.New("remote path is required")
+	}
+
+	var rows []SteamSlot
+	for i := 0; i < 3; i++ {
+		path := filepath.Join(req.RemotePath, fmt.Sprintf("Slot%d.json", i))
+		data, err := os.ReadFile(path)
+		if errors.Is(err, os.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+
+		content := strings.TrimPrefix(string(data), "\uFEFF")
+		var meta struct {
+			LastSaveTimestamp int64 `json:"LastSaveTimestamp"`
+		}
+		_ = json.Unmarshal([]byte(content), &meta)
+
+		rows = append(rows, SteamSlot{
+			SlotIndex:         i,
+			Path:              path,
+			JSONString:        content,
+			JSONSize:          len([]byte(content)),
+			JSONPreview:       steamSlotPreview(content),
+			LastSaveTimestamp: meta.LastSaveTimestamp,
+		})
+	}
+	return &ReadSteamSlotsResponse{Rows: rows}, nil
+}
+
+func steamSlotPreview(s string) string {
+	const limit = 200
+	runes := []rune(strings.ReplaceAll(s, "\n", " "))
+	if len(runes) <= limit {
+		return string(runes)
+	}
+	return string(runes[:limit]) + "..."
 }

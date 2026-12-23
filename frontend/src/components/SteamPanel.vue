@@ -7,11 +7,15 @@ const props = defineProps<{
   selectedRemote: string
   busy: boolean
   error: string
+  mode?: 'source' | 'target'
 }>()
+
+const mode = computed(() => props.mode ?? 'target')
 
 const emit = defineEmits<{
   (_e: 'detect'): void
   (_e: 'pick'): void
+  (_e: 'load'): void
   (_e: 'select', _remote: string): void
 }>()
 
@@ -25,7 +29,7 @@ function onPick() {
 <template>
   <section class="panel">
     <header class="panel-header">
-      <h2>1. Steam 存档目录</h2>
+      <h2>{{ mode === 'source' ? '来源：Steam 存档目录' : '目标：Steam 存档目录' }}</h2>
       <button class="btn btn-sm" :disabled="props.busy" @click="emit('detect')">重新检测</button>
     </header>
     <div v-if="props.info" class="panel-body">
@@ -51,6 +55,14 @@ function onPick() {
         <span class="hint">未找到拥有该游戏存档的 Steam 用户。可手动选择目录：</span>
       </div>
       <div class="row">
+        <button
+          v-if="mode === 'source'"
+          class="btn btn-sm"
+          :disabled="props.busy || !props.selectedRemote"
+          @click="emit('load')"
+        >
+          读取 Steam 存档
+        </button>
         <button class="btn btn-sm" :disabled="props.busy" @click="onPick">
           手动选择 remote 目录
         </button>

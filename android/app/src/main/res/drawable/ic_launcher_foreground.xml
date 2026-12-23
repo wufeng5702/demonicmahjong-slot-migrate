@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Exchange arrows -->
+    <path
+        android:fillColor="#E8C15A"
+        android:pathData="M32,27h36v-5l8,7l-8,7v-5H32z" />
+    <path
+        android:fillColor="#E8C15A"
+        android:pathData="M76,81H40v5l-8,-7l8,-7v5h36z" />
+
+    <!-- Mahjong tile -->
+    <path
+        android:fillColor="#F4EFE3"
+        android:pathData="M46,36h16a4,4 0 0 1 4,4v26a4,4 0 0 1 -4,4H46a4,4 0 0 1 -4,-4V40a4,4 0 0 1 4,-4z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M47,39h14a3,3 0 0 1 3,3v22a3,3 0 0 1 -3,3H47a3,3 0 0 1 -3,-3V42a3,3 0 0 1 3,-3z"
+        android:strokeColor="#D6CBB6"
+        android:strokeWidth="1.2" />
+
+    <!-- "一筒" motif -->
+    <path
+        android:fillColor="#2F8060"
+        android:pathData="M54,46a7,7 0 1 0 0,14a7,7 0 1 0 0,-14z" />
+    <path
+        android:fillColor="#F4EFE3"
+        android:pathData="M54,49.5a3.5,3.5 0 1 0 0,7a3.5,3.5 0 1 0 0,-7z" />
+    <path
+        android:fillColor="#2F8060"
+        android:pathData="M54,51.5a1.5,1.5 0 1 0 0,3a1.5,1.5 0 1 0 0,-3z" />
+</vector>

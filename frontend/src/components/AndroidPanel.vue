@@ -75,7 +75,7 @@ async function copyCmd(cmd?: string) {
 <template>
   <section class="panel">
     <header class="panel-header">
-      <h2>2. 安卓存档文件 (game.db)</h2>
+      <h2>来源：安卓存档 (game.db)</h2>
     </header>
     <div class="panel-body">
       <!-- Android path reference -->

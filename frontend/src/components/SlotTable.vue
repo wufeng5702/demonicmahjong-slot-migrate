@@ -66,7 +66,7 @@ const hasMultipleSources = computed(() => {
 <template>
   <section class="panel">
     <header class="panel-header">
-      <h2>3. 选择要迁移的存档</h2>
+      <h2>选择要迁移的存档</h2>
       <label v-if="props.rows.length" class="check-all">
         <input
           type="checkbox"
@@ -78,7 +78,7 @@ const hasMultipleSources = computed(() => {
       </label>
     </header>
     <div class="panel-body">
-      <p v-if="!props.rows.length" class="hint">请先选择安卓存档文件。</p>
+      <p v-if="!props.rows.length" class="hint">请先选择安卓或 Steam 存档。</p>
       <p v-else-if="slotCollision >= 0" class="warn">
         注意：选中的行中有多条对应 Slot{{ slotCollision }}，迁移时后写入的会覆盖先写入的。
       </p>
