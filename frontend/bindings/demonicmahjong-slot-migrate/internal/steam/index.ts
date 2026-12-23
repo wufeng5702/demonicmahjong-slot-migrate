@@ -12,5 +12,8 @@ export type {
     Info,
     PickRemoteManuallyRequest,
     PickRemoteManuallyResponse,
+    ReadSteamSlotsRequest,
+    ReadSteamSlotsResponse,
+    SteamSlot,
     User
 } from "./models.js";

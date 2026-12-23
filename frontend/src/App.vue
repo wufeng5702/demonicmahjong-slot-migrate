@@ -2,9 +2,13 @@
 import { computed, onMounted, ref } from 'vue'
 
 import AndroidPanel from './components/AndroidPanel.vue'
+import EpicPanel from './components/EpicPanel.vue'
 import MigratePanel from './components/MigratePanel.vue'
 import SlotTable from './components/SlotTable.vue'
 import SteamPanel from './components/SteamPanel.vue'
+import TaskPicker from './components/TaskPicker.vue'
+
+import { TASKS, type Direction } from './flow'
 
 import {
   AutoFetchAndroidDB,
@@ -17,7 +21,12 @@ import {
 import {
   Detect,
   PickRemoteManually,
+  ReadSteamSlots,
 } from '../bindings/demonicmahjong-slot-migrate/internal/steam/service'
+import {
+  Detect as DetectEpic,
+  Migrate as MigrateEpic,
+} from '../bindings/demonicmahjong-slot-migrate/internal/epic/service'
 import { Migrate } from '../bindings/demonicmahjong-slot-migrate/internal/migrate/service'
 
 import type {
@@ -29,6 +38,13 @@ import type { SlotRow } from '../bindings/demonicmahjong-slot-migrate/internal/a
 
 const steamInfo = ref<Info | null>(null)
 const selectedRemote = ref('')
+const epicPath = ref('')
+const epicExists = ref(false)
+const epicLoaded = ref(false)
+const direction = ref<Direction | null>(null)
+const current = computed(() => (direction.value ? TASKS[direction.value] : null))
+const sourceStore = computed(() => current.value?.source)
+const targetStore = computed(() => current.value?.target)
 const dbPaths = ref<string[]>([])
 const slots = ref<SlotRow[]>([])
 const selectedKeys = ref<Set<string>>(new Set())
@@ -50,9 +66,11 @@ const wifiStatus = ref('')
 const wifiDebugInfo = ref('')
 const wifiFirewallCmd = ref('')
 
-const canMigrate = computed(
-  () => selectedRemote.value !== '' && dbPaths.value.length > 0 && selectedKeys.value.size > 0,
-)
+const canMigrate = computed(() => {
+  if (selectedKeys.value.size === 0) return false
+  if (targetStore.value === 'epic') return epicExists.value
+  return selectedRemote.value !== ''
+})
 
 // Build a stable composite key for a slot row so rows from different game.db
 // files with the same SQLite rowid do not collide.
@@ -68,6 +86,7 @@ function sourceLabel(sourcePath: string): string {
 
 onMounted(() => {
   void detectSteam()
+  void detectEpic()
 })
 
 async function detectSteam() {
@@ -96,6 +115,80 @@ async function pickRemote() {
     if (dir) selectedRemote.value = dir
   } catch (e: any) {
     steamError.value = String(e?.message ?? e)
+  } finally {
+    busy.value = false
+  }
+}
+
+async function detectEpic() {
+  try {
+    const resp = await DetectEpic({})
+    epicPath.value = resp?.path ?? ''
+    epicExists.value = resp?.exists ?? false
+  } catch {
+    epicPath.value = ''
+    epicExists.value = false
+  }
+}
+
+function selectDirection(next: Direction) {
+  direction.value = next
+  results.value = []
+  clearLoadedFiles()
+}
+
+function backHome() {
+  direction.value = null
+  results.value = []
+  clearLoadedFiles()
+}
+
+// Loads Slot0/1/2.json from the selected Steam remote directory into the slot
+// table so they can be migrated to Epic (or re-written to Steam).
+async function loadSteamSlots() {
+  if (!selectedRemote.value) return
+  clearLoadedFiles()
+  busy.value = true
+  androidError.value = ''
+  try {
+    const resp = await ReadSteamSlots({ remotePath: selectedRemote.value })
+    const rows = resp?.rows ?? []
+    slots.value = rows.map((r) => ({
+      id: r.slotIndex,
+      slotIndex: r.slotIndex,
+      userAccount: '',
+      jsonString: r.jsonString,
+      jsonSize: r.jsonSize,
+      jsonPreview: r.jsonPreview,
+      sourceDb: 'Steam',
+    }))
+    dbPaths.value = [selectedRemote.value]
+    androidStatus.value = rows.length
+      ? `已从 Steam 读取 ${rows.length} 个档位。`
+      : 'Steam 存档目录里没有 Slot0/1/2.json。'
+  } catch (e: any) {
+    androidError.value = String(e?.message ?? e)
+  } finally {
+    busy.value = false
+  }
+}
+
+// Reads the Epic save database through the existing Android slot reader:
+// both stores use the same `slot` table schema.
+async function loadEpicSlots() {
+  if (!epicPath.value) return
+  clearLoadedFiles()
+  busy.value = true
+  androidError.value = ''
+  try {
+    const resp = await ReadAndroidSlots({ dbPath: epicPath.value })
+    const rows = resp?.rows ?? []
+    slots.value = rows.map((r) => ({ ...r, sourceDb: 'Epic' }))
+    dbPaths.value = [epicPath.value]
+    epicLoaded.value = true
+    androidStatus.value = `已从 Epic 读取 ${rows.length} 个档位。`
+  } catch (e: any) {
+    androidError.value = String(e?.message ?? e)
   } finally {
     busy.value = false
   }
@@ -190,8 +283,13 @@ async function doMigrate() {
         jsonString: r.jsonString,
       }))
 
-    const resp = await Migrate({ remotePath: selectedRemote.value, selections })
-    results.value = resp?.results ?? []
+    if (targetStore.value === 'epic') {
+      const resp = await MigrateEpic({ selections })
+      results.value = resp?.results ?? []
+    } else {
+      const resp = await Migrate({ remotePath: selectedRemote.value, selections })
+      results.value = resp?.results ?? []
+    }
   } catch (e: any) {
     androidError.value = String(e?.message ?? e)
   } finally {
@@ -244,6 +342,7 @@ function clearLoadedFiles() {
   results.value = []
   androidStatus.value = ''
   androidError.value = ''
+  epicLoaded.value = false
 }
 
 async function toggleWifi() {
@@ -341,20 +440,34 @@ function pollWifiUpload(token: string) {
 <template>
   <div class="app">
     <header class="app-header">
-      <h1>我在地府打麻将 · 存档迁移</h1>
-      <p class="subtitle">Android → Steam (appid 3444020)</p>
+      <button v-if="direction" class="btn btn-ghost btn-sm back-btn" @click="backHome">
+        ← 返回
+      </button>
+      <h1>{{ current ? current.title : '我在地府打麻将 · 存档迁移' }}</h1>
+      <p class="subtitle">
+        {{ current ? current.desc : '在安卓 / Steam / Epic 之间搬运存档' }}
+      </p>
     </header>
-    <main class="app-main">
+
+    <main v-if="!direction" class="app-main">
+      <TaskPicker @select="selectDirection" />
+    </main>
+
+    <main v-else class="app-main">
       <SteamPanel
+        v-if="sourceStore === 'steam'"
+        mode="source"
         :info="steamInfo"
         :selected-remote="selectedRemote"
         :busy="busy"
         :error="steamError"
         @detect="detectSteam"
         @pick="pickRemote"
+        @load="loadSteamSlots"
         @select="(r: string) => (selectedRemote = r)"
       />
       <AndroidPanel
+        v-else-if="sourceStore === 'android'"
         :db-paths="dbPaths"
         :busy="busy"
         :status="androidStatus"
@@ -372,6 +485,43 @@ function pollWifiUpload(token: string) {
         @pick="pickAndroidDB"
         @wifi="toggleWifi"
       />
+      <EpicPanel
+        v-else-if="sourceStore === 'epic'"
+        mode="source"
+        :path="epicPath"
+        :exists="epicExists"
+        :busy="busy"
+        :slot-count="epicLoaded ? slots.length : undefined"
+        @detect="detectEpic"
+        @read="loadEpicSlots"
+      />
+
+      <SteamPanel
+        v-if="targetStore === 'steam'"
+        mode="target"
+        :info="steamInfo"
+        :selected-remote="selectedRemote"
+        :busy="busy"
+        :error="steamError"
+        @detect="detectSteam"
+        @pick="pickRemote"
+        @select="(r: string) => (selectedRemote = r)"
+      />
+      <EpicPanel
+        v-else-if="targetStore === 'epic'"
+        mode="target"
+        :path="epicPath"
+        :exists="epicExists"
+        :busy="busy"
+        @detect="detectEpic"
+        @read="loadEpicSlots"
+      />
+
+      <p v-if="sourceStore !== 'android' && androidError" class="error">{{ androidError }}</p>
+      <p v-else-if="sourceStore !== 'android' && androidStatus" class="hint">
+        {{ androidStatus }}
+      </p>
+
       <SlotTable
         :rows="slots"
         :selected-keys="selectedKeys"

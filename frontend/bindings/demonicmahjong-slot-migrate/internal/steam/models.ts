@@ -36,6 +36,32 @@ export interface PickRemoteManuallyResponse {
 }
 
 /**
+ * ReadSteamSlotsRequest carries arguments for ReadSteamSlots.
+ */
+export interface ReadSteamSlotsRequest {
+    "remotePath": string;
+}
+
+/**
+ * ReadSteamSlotsResponse is the return envelope for ReadSteamSlots.
+ */
+export interface ReadSteamSlotsResponse {
+    "rows": SteamSlot[] | null;
+}
+
+/**
+ * SteamSlot is one Slot{N}.json file read from a Steam remote directory.
+ */
+export interface SteamSlot {
+    "slotIndex": number;
+    "path": string;
+    "jsonString": string;
+    "jsonSize": number;
+    "jsonPreview": string;
+    "lastSaveTimestamp": number;
+}
+
+/**
  * User SteamUser represents one Steam user account that has save data for the game.
  */
 export interface User {

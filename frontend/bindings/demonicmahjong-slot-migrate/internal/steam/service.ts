@@ -23,3 +23,11 @@ export function Detect(req: $models.DetectRequest | null): $CancellablePromise<$
 export function PickRemoteManually(req: $models.PickRemoteManuallyRequest | null): $CancellablePromise<$models.PickRemoteManuallyResponse | null> {
     return $Call.ByID(1430192283, req);
 }
+
+/**
+ * ReadSteamSlots reads Slot0.json..Slot2.json from a Steam remote directory.
+ * Missing files are skipped and the UTF-8 BOM some editors add is stripped.
+ */
+export function ReadSteamSlots(req: $models.ReadSteamSlotsRequest | null): $CancellablePromise<$models.ReadSteamSlotsResponse | null> {
+    return $Call.ByID(174525928, req);
+}
