@@ -22,7 +22,7 @@ Unicode true
 ## !define INFO_PROJECTNAME    "demonicmahjong-slot-migrate"     # Default "demonicmahjong-slot-migrate"
 ## !define INFO_COMPANYNAME    "wufeng5702"            # Default "wufeng5702"
 ## !define INFO_PRODUCTNAME    "DemonicMahjong Slot Migrate"   # Default "DemonicMahjong Slot Migrate"
-## !define INFO_PRODUCTVERSION "0.4.0"                  # Default "0.4.0"
+## !define INFO_PRODUCTVERSION "0.5.0"                  # Default "0.5.0"
 ## !define INFO_COPYRIGHT      "(c) 2025, wufeng5702"   # Default "(c) 2025, wufeng5702"
 ###
 ## !define PRODUCT_EXECUTABLE  "Application.exe"      # Default "${INFO_PROJECTNAME}.exe"
